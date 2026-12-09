@@ -6,7 +6,6 @@ downloads data or fits a model (CLAUDE.md §2).
 
 from __future__ import annotations
 
-import numpy as np
 import streamlit as st
 
 from src import config as C

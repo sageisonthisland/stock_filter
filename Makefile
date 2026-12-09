@@ -1,10 +1,13 @@
 # S&P 500 State Explorer
 #
-#   make venv    one-time environment setup
-#   make data    download + cache raw series (writes data/raw/, never overwrites)
-#   make model   offline pipeline: GARCH walk-forward, Markov, episodes -> data/processed/
-#   make app     run the Streamlit app locally
-#   make test    run the validation suite
+#   make venv          one-time environment setup
+#   make data          download + cache raw series (data/raw/, never overwrites)
+#   make data-offline  rewrite data/SOURCES.md + re-run checks from the cache only
+#   make data-fred     slow, polite retry loop for a throttled FRED
+#   make model         offline pipeline: GARCH walk-forward, Markov, episodes
+#   make app           run the Streamlit app locally
+#   make test          run the validation suite (add test-all for the slow checks)
+#   make charts        every figure to standalone HTML under build/charts
 #
 # NixOS note: manylinux wheels (numpy, pyarrow, scipy) need libstdc++ at
 # runtime. If nix-ld's library directory exists we put it on LD_LIBRARY_PATH

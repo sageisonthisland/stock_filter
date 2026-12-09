@@ -11,7 +11,6 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from src import config as C
 from src import episodes as EP
 
 SQRT252 = np.sqrt(252.0)

@@ -25,7 +25,6 @@ import pandas as pd
 import pytest
 
 from src import backtest as B
-from src import config as C
 from src import garch as G
 from src import kalman as K
 from src import states as S
