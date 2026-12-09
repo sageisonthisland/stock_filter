@@ -110,18 +110,21 @@ switches = bt.switches
 if len(switches):
     exits = switches[switches["direction"] == "exit"]
     entries = switches[switches["direction"] == "re-entry"]
-    cols = st.columns(4)
-    cols[0].metric("Switches", f"{len(switches):,}")
-    cols[1].metric("Exits", f"{len(exits):,}")
-    cols[2].metric(
-        "Market up in the 20 days after an exit",
-        f"{(exits['market_next20_pct'] > 0).mean() * 100:.0f}%",
-        help="An exit followed by a rising market is the whipsaw cost.",
-    )
-    cols[3].metric(
-        "Market down in the 20 days after a re-entry",
-        f"{(entries['market_next20_pct'] < 0).mean() * 100:.0f}%",
-    )
+    ui.stat_strip([
+        ui.Stat("Switches", f"{len(switches):,}", "moves in or out"),
+        ui.Stat("Exits", f"{len(exits):,}", f"and {len(entries):,} re-entries"),
+        ui.Stat(
+            "Market up after an exit",
+            f"{(exits['market_next20_pct'] > 0).mean() * 100:.0f}%",
+            "of exits, over the next 20 days",
+            help="An exit followed by a rising market is the whipsaw cost.",
+        ),
+        ui.Stat(
+            "Market down after a re-entry",
+            f"{(entries['market_next20_pct'] < 0).mean() * 100:.0f}%",
+            "of re-entries, over the next 20 days",
+        ),
+    ])
     st.plotly_chart(
         P.switch_cost_chart(switches, title="Market return in the 20 trading days after each switch"),
         width="stretch",

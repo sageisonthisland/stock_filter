@@ -39,6 +39,16 @@ exists; running the scripts by hand needs it set too:
 export LD_LIBRARY_PATH=/run/current-system/sw/share/nix-ld/lib
 ```
 
+**Always launch through `.venv/bin/streamlit`, never a bare `streamlit`.** A
+`streamlit` on the system PATH is a different interpreter without this
+project's dependencies, and it fails with `No module named yaml`. Without
+`make`, the equivalent of `make app` is:
+
+```bash
+env LD_LIBRARY_PATH=/run/current-system/sw/share/nix-ld/lib PYTHONPATH=. \
+    ./.venv/bin/streamlit run app.py
+```
+
 ## How it is put together
 
 ```
@@ -95,13 +105,37 @@ Community Cloud needs only the repository:
 
 1. push this repository to GitHub;
 2. on <https://share.streamlit.io>, create an app pointing at `app.py`;
-3. it installs from `requirements.txt` (use `requirements-lock.txt` to pin the
-   full transitive set);
-4. restrict viewer access to invited emails in the app's settings if it should
+3. in **Advanced settings**, set the Python version explicitly to the one this
+   was built on (3.13). The pins in `requirements.txt` are recent enough that an
+   older default could fail to find wheels;
+4. it installs from `requirements.txt`, which must stay the *only* dependency
+   file in the repo — Community Cloud picks `uv.lock`, `Pipfile`,
+   `environment.yml` and `pyproject.toml` ahead of it. Use
+   `requirements-lock.txt` as the record of the full transitive set, not as a
+   second input;
+5. restrict viewer access to invited emails in the app's settings if it should
    stay private.
 
 Nothing private is in the repository: `config/decisions.yaml` is git-ignored and
 `data/raw/` is not committed.
+
+Things worth knowing before sending the link:
+
+- **The data is a snapshot.** The app never downloads anything; it reads the
+  committed `data/processed/`. The "as of" date in the footer only moves when
+  `make data && make model` is re-run and the result is pushed.
+- **One private app per account.** Community Cloud allows a single private app
+  at a time, and invited viewers must sign in with the invited address.
+- **Apps sleep after 12 hours without traffic.** The first visitor after that
+  sees a wake button and waits a few seconds; anyone with access can wake it.
+- **Resources are ample here.** Community Cloud allows up to 2.7 GB of memory;
+  the committed Parquet is ~5 MB and the live recomputation is small.
+- **`showErrorDetails = true`** in `.streamlit/config.toml` is good locally but
+  shows a traceback to whoever is looking if the deployed app ever raises. Set
+  it to `"none"` before sharing if the reader should see a plain message.
+- `requirements.txt` also installs the offline-pipeline packages (`arch`,
+  `statsmodels`, `yfinance`, `xlrd`, `pytest`). The app imports none of them at
+  run time, so they only cost build minutes; trimming them is optional.
 
 ## Current data caveats
 

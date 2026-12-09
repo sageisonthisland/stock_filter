@@ -7,6 +7,7 @@ Explorer page is still set when the reader moves to What followed.
 
 from __future__ import annotations
 
+import html
 from dataclasses import dataclass
 
 import pandas as pd
@@ -159,6 +160,49 @@ def sidebar_controls(show: tuple[str, ...] = ("trend", "vol", "horizon", "crash"
 
 
 # --------------------------------------------------------------------------
+# stat strip
+# --------------------------------------------------------------------------
+
+@dataclass
+class Stat:
+    """One headline number for :func:`stat_strip`."""
+    label: str
+    value: str
+    sub: str = ""
+    help: str = ""
+    accent: bool = False
+
+
+def stat_strip(stats: list[Stat], min_width: str = "14rem") -> None:
+    """Render headline numbers in a grid that reflows as the window narrows.
+
+    ``st.columns`` keeps its column count until Streamlit's mobile breakpoint,
+    so five metrics on a laptop screen end up ~130px wide and their labels get
+    chopped. A CSS grid with ``auto-fit`` wraps instead: 5 across on a wide
+    screen, 3, then 2, then 1, with nothing clipped at any width.
+    """
+    cells = []
+    for s in stats:
+        label = html.escape(s.label)
+        if s.help:
+            label = (f"<span class='stat-help' title='{html.escape(s.help)}'>"
+                     f"{label}</span>")
+        sub = f"<div class='stat-sub'>{html.escape(s.sub)}</div>" if s.sub else ""
+        klass = "stat accent" if s.accent else "stat"
+        cells.append(
+            f"<div class='{klass}'>"
+            f"<div class='stat-label'>{label}</div>"
+            f"<div class='stat-value'>{html.escape(s.value)}</div>"
+            f"{sub}</div>"
+        )
+    st.markdown(
+        f"<div class='statstrip' style='--stat-min:{min_width}'>"
+        + "".join(cells) + "</div>",
+        unsafe_allow_html=True,
+    )
+
+
+# --------------------------------------------------------------------------
 # callouts
 # --------------------------------------------------------------------------
 
@@ -189,7 +233,40 @@ NOTE_CSS = """
       font-size: 0.82rem; color: #6b7280; border-top: 1px solid #e5e7eb;
       padding-top: 0.7rem; margin-top: 1.6rem;
   }
-  section[data-testid="stSidebar"] { width: 22rem !important; }
+
+  /* Headline numbers: reflow 5 -> 3 -> 2 -> 1 across as the window narrows. */
+  div.statstrip {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(var(--stat-min, 14rem), 1fr));
+      gap: 0.6rem;
+      margin: 0.3rem 0 1.1rem 0;
+  }
+  div.stat {
+      background: #f3f4f6; border-left: 3px solid #cbd5e1;
+      border-radius: 6px; padding: 0.6rem 0.8rem; min-width: 0;
+  }
+  div.stat.accent { background: #eef3fa; border-left-color: #2d6ebd; }
+  div.stat .stat-label {
+      font-size: 0.8rem; line-height: 1.3; color: #4b5563;
+      overflow-wrap: break-word;
+  }
+  div.stat .stat-value {
+      font-size: clamp(1.1rem, 2.6vw, 1.5rem); font-weight: 600;
+      line-height: 1.2; color: #111827; margin-top: 0.15rem;
+      overflow-wrap: break-word;
+  }
+  div.stat .stat-sub {
+      font-size: 0.8rem; line-height: 1.3; color: #6b7280; margin-top: 0.15rem;
+      overflow-wrap: break-word;
+  }
+  span.stat-help {
+      border-bottom: 1px dotted #9ca3af; cursor: help;
+  }
+
+  /* Only widen the sidebar when there is room for it to spare. */
+  @media (min-width: 1200px) {
+      section[data-testid="stSidebar"] { width: 22rem !important; }
+  }
 </style>
 """
 

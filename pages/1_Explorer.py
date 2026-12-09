@@ -68,10 +68,11 @@ ui.how_to_read(
 )
 
 shares = view["state"].value_counts(normalize=True).reindex(C.STATE_ORDER).fillna(0)
-cols = st.columns(4)
-for col, name in zip(cols, C.STATE_ORDER):
-    col.metric(C.STATE_LABELS[name], f"{shares[name] * 100:.0f}%",
-               help=f"share of classified days in {lo}-{hi}")
+ui.stat_strip([
+    ui.Stat(C.STATE_LABELS[name], f"{shares[name] * 100:.0f}%",
+            f"of classified days, {lo}-{hi}")
+    for name in C.STATE_ORDER
+])
 
 # ------------------------------------------------------------ panel 2
 st.markdown("## 2 · Volatility: how turbulent, relative to its own past")

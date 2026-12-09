@@ -52,39 +52,54 @@ latest = frame.index[frame["state"].notna()].max()
 row = frame.loc[latest]
 state = row["state"]
 
-st.markdown("### Where things stand")
-cols = st.columns(5)
-cols[0].metric("As of", f"{latest:%d %b %Y}")
-cols[1].metric(
-    "State",
-    C.STATE_LABELS.get(state, "—"),
-    help="Trend up/down at P(drift>0) = 0.5; turbulent above the chosen percentile.",
-)
-cols[2].metric("P(drift > 0)", f"{row['p_up']:.2f}",
-               delta=f"drift {row['beta_ann']:+.1f}% p.a.", delta_color="off")
-cols[3].metric("Volatility", f"{row['sigma_ann']:.1f}% p.a.",
-               delta=f"{row['vol_pct'] * 100:.0f}th percentile", delta_color="off")
-
 table = A.compute_outcome_table(
     controls.vol_source, controls.trend_memory_days, controls.vol_threshold_pct,
     controls.horizon_days, controls.crash_threshold_pct,
 )
 state_row = table[table["state"] == state]
 base_row = table[table["state"] == "all days"]
-if len(state_row) and len(base_row):
+have_rate = bool(len(state_row) and len(base_row))
+
+st.markdown("### Where things stand")
+
+stats = [
+    ui.Stat("As of", f"{latest:%d %b %Y}", "latest classified day"),
+    ui.Stat(
+        "State", C.STATE_LABELS.get(state, "—"),
+        f"turbulent above the {controls.vol_threshold_pct}th percentile",
+        help="Trend up/down at P(drift>0) = 0.5; turbulent above the chosen percentile.",
+        accent=True,
+    ),
+    ui.Stat(
+        "P(drift > 0)", f"{row['p_up']:.2f}",
+        f"drift {row['beta_ann']:+.1f}% p.a.",
+        help=f"From the drift filter with {controls.trend_memory_label} of memory.",
+    ),
+    ui.Stat(
+        "Volatility", f"{row['sigma_ann']:.1f}% p.a.",
+        f"{row['vol_pct'] * 100:.0f}th percentile of its own past",
+        help="Annualised GARCH volatility, ranked against every day up to this one.",
+    ),
+]
+
+if have_rate:
     rate = float(state_row["crash_rate"].iloc[0]) * 100.0
     base = float(base_row["crash_rate"].iloc[0]) * 100.0
-    cols[4].metric(
-        f"P(fall of {controls.crash_threshold_pct}%+ in {controls.horizon_label})",
-        f"{rate:.0f}%",
-        delta=f"base rate {base:.0f}%",
-        delta_color="off",
-        help="Historical frequency from this state, not a forecast.",
-    )
-
     lo = float(state_row["crash_rate_lo"].iloc[0]) * 100.0
     hi = float(state_row["crash_rate_hi"].iloc[0]) * 100.0
     n_eps = int(state_row["n_episodes"].iloc[0])
+    stats.append(ui.Stat(
+        f"A fall of {controls.crash_threshold_pct}%+ "
+        f"within {controls.horizon_label}, from this state",
+        f"{rate:.0f}%",
+        f"base rate {base:.0f}% · 90% interval {lo:.0f}–{hi:.0f}%",
+        help="Historical frequency from this state, not a forecast.",
+        accent=True,
+    ))
+
+ui.stat_strip(stats)
+
+if have_rate:
     st.info(
         f"**The state today is {C.STATE_LABELS.get(state, state).lower()}.** "
         f"Historically, from this state, a fall of {controls.crash_threshold_pct}% "
