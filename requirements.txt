@@ -1,0 +1,29 @@
+# Direct dependencies, pinned. Used for both the local venv and Streamlit
+# Community Cloud. Transitive dependencies are left to the resolver here; the
+# exact set used to build the committed data/processed/ files is recorded in
+# requirements-lock.txt and in data/processed/manifest.json.
+#
+# Python 3.11+ (developed on 3.13).
+
+# --- app + plotting ---
+streamlit==1.68.0
+plotly==7.2.0
+
+# --- numerics ---
+numpy==2.5.5
+pandas==3.1.2
+scipy==1.18.1
+pyarrow==26.0.1
+
+# --- models ---
+arch==9.0.0
+statsmodels==0.15.0
+
+# --- data retrieval (offline pipeline only; the app never downloads) ---
+yfinance==1.8.0
+requests==2.34.2
+xlrd==2.0.2
+
+# --- config + tests ---
+PyYAML==6.0.4
+pytest==9.2.0

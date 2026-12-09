@@ -1,0 +1,78 @@
+# Declared-in-advance settings (CLAUDE.md §2, §4, §8).
+#
+# These defaults were fixed BEFORE any outcome was computed. Do not change them
+# because a result looks better; if a change is warranted, log it in
+# DECISIONS.md with the reason and show both versions.
+
+controls:
+  # Kalman trend memory N, in trading days, keyed by label.
+  trend_memory:
+    options: {"1 month": 21, "3 months": 63, "6 months": 126, "12 months": 252, "24 months": 504}
+    default: "6 months"
+
+  # Trailing percentile of sigma_t above which the market is called "turbulent".
+  vol_threshold_pct:
+    options: [50, 70, 80, 90]
+    default: 80
+
+  # Forward horizon h, in trading days, keyed by label.
+  horizon:
+    options: {"1 month": 21, "3 months": 63, "6 months": 126, "12 months": 252}
+    default: "6 months"
+
+  # "Crash" = forward max drawdown at or beyond this depth, in percent.
+  crash_threshold_pct:
+    options: [10, 20, 30]
+    default: 20
+
+  vol_source:
+    options:
+      "GARCH (walk-forward)": garch_wf
+      "GARCH (full-sample)": garch_fs
+      "EWMA (lambda=0.94)": ewma
+    default: "GARCH (walk-forward)"
+
+  # Round-trip transaction cost per switch, in basis points (panel 7).
+  cost_bps:
+    options: [0, 10, 25]
+    default: 10
+
+model:
+  # GJR-GARCH(1,1) with Student-t errors, constant mean.
+  garch:
+    min_fit_years: 5          # minimum expanding-window length before the first fit
+    burn_in_years: 5          # greyed out in charts, excluded from every statistic
+    refit: "year-end"         # expanding window, refit each 31 Dec
+  ewma_lambda: 0.94
+  # Minimum observations before a trailing percentile is considered meaningful.
+  min_obs_for_percentile: 252
+  markov:
+    frequency: "W-FRI"        # weekly log returns
+    walk_forward_min_years: 15
+    walk_forward: true
+
+bootstrap:
+  # Stationary (Politis-Romano) block bootstrap.
+  n_boot: 1000
+  seed: 20261208
+  min_mean_block: 63          # mean block length = max(h, this)
+  ci: 0.90
+
+report:
+  # Cells resting on fewer than this many distinct crash episodes are flagged.
+  min_episodes_flag: 5
+  # Panel 8 ("Your decisions on the map") is deferred: the collaborator's
+  # dated decisions are not available yet. Set true and create a git-ignored
+  # config/decisions.yaml (see DECISIONS.md) to enable it.
+  show_decisions_page: false
+
+data:
+  start: "1927-12-30"
+  tickers:
+    index: "^GSPC"
+    total_return: "^SP500TR"
+    stocks: ["MSFT", "IBM"]
+    # 13-week T-bill rate: the fallback cash series used only when FRED's
+    # DTB3/TB3MS are not cached. See src/data.cash_daily_return.
+    tbill_fallback: "^IRX"
+  fred: ["DTB3", "TB3MS", "USREC", "BAA", "AAA"]

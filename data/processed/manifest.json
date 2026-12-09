@@ -1,0 +1,97 @@
+{
+  "built_at": "2026-12-09T13:19:56",
+  "build_seconds": 50.0,
+  "git_commit": "HEAD-dirty",
+  "versions": {
+    "python": "3.13.18",
+    "streamlit": "1.68.0",
+    "pandas": "3.1.2",
+    "numpy": "2.5.5",
+    "scipy": "1.18.1",
+    "arch": "9.0.0",
+    "statsmodels": "0.15.0",
+    "yfinance": "1.8.0",
+    "plotly": "7.2.0",
+    "pyarrow": "26.0.1",
+    "PyYAML": "6.0.4"
+  },
+  "data_retrieved": {
+    "^GSPC": "2026-12-09",
+    "^SP500TR": "2026-12-09",
+    "Shiller ie_data.xls": "2026-12-08",
+    "MSFT": "2026-12-09",
+    "IBM": "2026-12-09"
+  },
+  "sources": {
+    "cash_return": "FALLBACK: Yahoo ^IRX 13-week bill rate from 1960-01-04; zero before that. FRED DTB3/TB3MS were not cached when this was built.",
+    "recession_flag": "FALLBACK: NBER published peak/trough dates (FRED USREC not cached)"
+  },
+  "sample": {
+    "first_return": "1928-01-03",
+    "last_return": "2026-12-09",
+    "n_days": 24852,
+    "burn_in_end": "1932-12-30",
+    "n_days_after_burn_in": 23600
+  },
+  "garch": {
+    "model": "GJR-GARCH(1,1), Student-t errors, constant mean",
+    "returns": "100 * ln(P_t / P_{t-1}), percent",
+    "walk_forward_fits": 94,
+    "walk_forward_converged": 94,
+    "first_fit_through": "1932-12-30",
+    "full_sample_params": {
+      "mu": 0.05058355646132065,
+      "omega": 0.010581172645719518,
+      "alpha": 0.030488915321121544,
+      "gamma": 0.10648248487505124,
+      "beta": 0.9073779817256458,
+      "nu": 5.975523095091504,
+      "fit_start": "1928-01-03",
+      "fit_end": "2026-12-09",
+      "n_obs": 24852,
+      "converged": true
+    }
+  },
+  "markov": {
+    "frequency": "W-FRI",
+    "n_weeks": 5162,
+    "full_sample_params": {
+      "fs_p[0->0]": 0.9816611554013229,
+      "fs_p[1->0]": 0.06807259766078548,
+      "fs_const[0]": 0.2660962283919741,
+      "fs_const[1]": -0.4405213125104772,
+      "fs_sigma2[0]": 2.540025226281682,
+      "fs_sigma2[1]": 19.39634021734533
+    },
+    "walk_forward": true
+  },
+  "episodes": {
+    "n_10pct_or_more": 27,
+    "n_20pct_or_more": 12
+  },
+  "defaults": {
+    "trend_memory_label": "6 months",
+    "trend_memory_days": 126,
+    "vol_threshold_pct": 80,
+    "horizon_label": "6 months",
+    "horizon_days": 126,
+    "crash_threshold_pct": 20,
+    "vol_source": "garch_wf",
+    "cost_bps": 10
+  },
+  "bootstrap": {
+    "n_boot": 1000,
+    "seed": 20261208,
+    "min_mean_block": 63,
+    "ci": 0.9
+  },
+  "base_rate_identity": {
+    "weighted": 0.07335775751895715,
+    "unconditional": 0.07335775751895715
+  },
+  "warnings": [
+    "cash return source is a fallback: FALLBACK: Yahoo ^IRX 13-week bill rate from 1960-01-04; zero before that. FRED DTB3/TB3MS were not cached when this was built.",
+    "recession flag source is a fallback: FALLBACK: NBER published peak/trough dates (FRED USREC not cached)",
+    "Shiller workbook's last month is 2024-09; the public mirror lags the present."
+  ]
+}

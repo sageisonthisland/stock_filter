@@ -1,0 +1,18 @@
+[theme]
+base = "light"
+primaryColor = "#1f4e79"
+backgroundColor = "#ffffff"
+secondaryBackgroundColor = "#f3f4f6"
+textColor = "#111827"
+font = "sans serif"
+
+[server]
+# The app never downloads data or fits models at runtime; it only reads
+# data/processed/. No file watcher churn on the raw data directory.
+folderWatchBlacklist = ["data/raw", "data/processed", ".venv"]
+
+[browser]
+gatherUsageStats = false
+
+[client]
+showErrorDetails = true
